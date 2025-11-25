@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMS Portal - Add User</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], },
+          colors: {
+            primary: '#F16611', 'primary-dark': '#D95A0E', 'dark-bg': '#0D1117',
+            'dark-card': '#161B22', 'dark-border': '#30363D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Styles */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363D; border-radius: 3px; }
+
+    body::before { /* Aurora Background */
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle at 15% 15%, #F1661120 0%, transparent 25%),
+                          radial-gradient(circle at 85% 75%, #4f46e520 0%, transparent 25%);
+        filter: blur(60px); z-index: -1; animation: subtle-move 20s infinite alternate;
+    }
+    @keyframes subtle-move { from { transform: translate(0, 0); } to { transform: translate(20px, -30px); } }
+
+     /* Styling for the dropdown arrow rotation */
+    #manage-users-btn[aria-expanded="true"] #arrow-icon { transform: rotate(180deg); }
+    #arrow-icon { transition: transform 0.2s ease-in-out; }
+  </style>
+</head>
+
+<body class="font-sans bg-dark-bg text-gray-300 overflow-x-hidden">
+  <div class="relative min-h-screen md:flex">
+    
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 md:hidden hidden"></div>
+    
+    <!-- =========== ADMIN SIDEBAR START =========== -->
+    <aside id="sidebar" class="w-64 flex-shrink-0 bg-dark-card/80 backdrop-blur-xl border-r border-dark-border flex-col
+                             fixed inset-y-0 left-0 z-40 md:relative md:translate-x-0
+                             transform -translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="h-20 flex items-center justify-between px-6 flex-shrink-0">
+            <a href="#" class="flex items-center gap-3"><img src="logo.png" alt="Logo" class="w-10 rounded-full"><span class="text-xl text-white font-bold">TMS Admin</span></a>
+            <button id="close-sidebar-btn" class="md:hidden text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a id="dashboard-link" href="admindashboard.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+             <div> 
+                <button id="manage-users-btn"
+                    aria-expanded="false"
+                    class="w-full flex justify-between items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-5 h-5"></i> Manage Users
+                    </span>
+                    <i id="arrow-icon" data-lucide="chevron-down" class="w-5 h-5"></i>
+                </button>
+                <div id="manage-users-panel" class="pl-6 pt-2 space-y-1 hidden">
+                    <a id="changeuser-link" href="changeuser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Change user</a>
+                    <a id="adduser-link" href="manageusers.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Add user</a>
+                </div>
+            </div>
+        </nav>
+        <div class="px-4 py-6"><a href="index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-red-400 rounded-lg transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i> Log Out</a></div>
+    </aside>
+    <!-- =========== ADMIN SIDEBAR END =========== -->
+
+    <!-- =========== MAIN CONTENT START =========== -->
+    <div class="flex-1 flex flex-col max-h-screen">
+        <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 sm:px-8 bg-dark-bg/60 backdrop-blur-xl border-b border-dark-border z-10">
+            <div class="flex items-center gap-4">
+                <button id="open-sidebar-btn" class="md:hidden text-gray-300 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Add User</h1>
+            </div>
+            <button class="flex items-center gap-3"><span class="hidden sm:inline text-sm font-semibold">Welcome, Admin</span><img src="https://i.postimg.cc/XJ8K3vZ7/user.png" class="w-10 h-10 rounded-full border-2 border-primary" alt="Admin Avatar"></button>
+        </header>
+        
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="bg-dark-card/80 backdrop-blur-lg border border-dark-border rounded-2xl shadow-lg">
+                <div class="p-4 bg-primary/10 text-orange-300 rounded-t-2xl border-b border-dark-border">
+                    <p>First, enter a username and password. Then, you'll be able to edit more user options.</p>
+                </div>
+                <div class="p-6 space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+                        <label for="username" class="font-semibold text-white md:text-right pt-2">Username:</label>
+                        <div class="md:col-span-3">
+                            <input type="text" id="username" class="w-full max-w-sm py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none transition-all duration-300 focus:ring-2 focus:ring-primary">
+                            <p class="text-xs text-gray-400 mt-2">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+                        <label class="font-semibold text-white md:text-right pt-1">Password-based authentication:</label>
+                        <div class="md:col-span-3">
+                            <div class="flex items-center gap-6">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="auth_type" class="w-4 h-4 text-primary bg-dark-border border-gray-600 focus:ring-primary focus:ring-offset-dark-card" checked> Enabled</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="auth_type" class="w-4 h-4 text-primary bg-dark-border border-gray-600 focus:ring-primary focus:ring-offset-dark-card"> Disabled</label>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2 max-w-prose">Whether the user will be able to authenticate using a password or not...</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+                        <label for="password" class="font-semibold text-white md:text-right pt-2">Password:</label>
+                        <div class="md:col-span-3">
+                            <input type="password" id="password" class="w-full max-w-sm py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none transition-all duration-300 focus:ring-2 focus:ring-primary">
+                             <ul class="text-xs text-gray-400 mt-2 space-y-1 list-disc list-inside">
+                                 <li>Your password must contain at least 8 characters.</li>
+                                 <li>Your password can’t be a commonly used password.</li>
+                             </ul>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+                        <label for="password_confirmation" class="font-semibold text-white md:text-right pt-2">Password confirmation:</label>
+                        <div class="md:col-span-3">
+                            <input type="password" id="password_confirmation" class="w-full max-w-sm py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none transition-all duration-300 focus:ring-2 focus:ring-primary">
+                             <p class="text-xs text-gray-400 mt-2">Enter the same password as before, for verification.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 bg-dark-card/50 rounded-b-2xl flex flex-wrap gap-4 items-center">
+                    <button class="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark transition-colors">SAVE</button>
+                    <button class="px-5 py-2 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">Save and add another</button>
+                    <button class="px-5 py-2 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">Save and continue editing</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+  <script>
+    lucide.createIcons();
+
+    // --- MOBILE SIDEBAR TOGGLE SCRIPT ---
+    const sidebar = document.getElementById('sidebar');
+    const openSidebarBtn = document.getElementById('open-sidebar-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    
+    openSidebarBtn.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    });
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // --- DROPDOWN TOGGLE SCRIPT ---
+    const manageUsersBtn = document.getElementById('manage-users-btn');
+    const manageUsersPanel = document.getElementById('manage-users-panel');
+
+    manageUsersBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isExpanded = manageUsersBtn.getAttribute('aria-expanded') === 'true';
+        manageUsersBtn.setAttribute('aria-expanded', !isExpanded);
+        manageUsersPanel.classList.toggle('hidden');
+    });
+
+    // --- DYNAMIC ACTIVE SIDEBAR SCRIPT ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const dashboardLink = document.getElementById('dashboard-link');
+        const changeUserLink = document.getElementById('changeuser-link');
+        const addUserLink = document.getElementById('adduser-link');
+        
+        const activeClass = "bg-gradient-to-r from-primary to-orange-500 text-white font-semibold rounded-lg shadow-lg";
+        const inactiveClass = "text-gray-400 hover:text-white rounded-lg transition-colors";
+        const activeSubClass = "text-primary font-semibold";
+        const inactiveSubClass = "text-gray-400 hover:text-white";
+
+        const currentPage = window.location.pathname.split('/').pop();
+
+        // Renaming "manageusers.html" to "adduser.html" to match your likely intent.
+        // If your "Add user" file is actually named "manageusers.html", this will work.
+        if (currentPage === 'admindashboard.html') {
+            dashboardLink.className = dashboardLink.className.replace(inactiveClass, activeClass);
+        } else if (currentPage === 'changeuser.html' || currentPage === 'manageusers.html') {
+            manageUsersBtn.className = manageUsersBtn.className.replace(inactiveClass, activeClass);
+            manageUsersBtn.setAttribute('aria-expanded', 'true');
+            manageUsersPanel.classList.remove('hidden');
+
+            if (currentPage === 'changeuser.html') {
+                changeUserLink.className = changeUserLink.className.replace(inactiveSubClass, activeSubClass);
+            } else if (currentPage === 'manageusers.html') {
+                addUserLink.className = addUserLink.className.replace(inactiveSubClass, activeSubClass);
+            }
+        }
+    });
+  </script>
+</body>
+</html>

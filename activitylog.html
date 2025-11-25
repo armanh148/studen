@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMS Portal - Activity Log</title>
+  <link rel="icon" href="f.icon.webp" type="image/x-icon">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], },
+          colors: {
+            primary: '#F16611', 'primary-dark': '#D95A0E', 'dark-bg': '#0D1117',
+            'dark-card': '#161B22', 'dark-border': '#30363D',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom Styles */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363D; border-radius: 3px; }
+
+    body::before { /* Aurora Background */
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle at 15% 15%, #F1661120 0%, transparent 25%),
+                          radial-gradient(circle at 85% 75%, #4f46e520 0%, transparent 25%);
+        filter: blur(60px); z-index: -1; animation: subtle-move 20s infinite alternate;
+    }
+    @keyframes subtle-move { from { transform: translate(0, 0); } to { transform: translate(20px, -30px); } }
+  </style>
+</head>
+<body class="font-sans bg-dark-bg text-gray-300 overflow-x-hidden">
+  <div class="relative min-h-screen md:flex">
+    
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 md:hidden hidden"></div>
+
+        <!-- =========== ADMIN SIDEBAR START =========== -->
+    <aside id="sidebar" class="w-64 flex-shrink-0 bg-dark-card/80 backdrop-blur-xl border-r border-dark-border flex-col
+                             fixed inset-y-0 left-0 z-40 md:relative md:translate-x-0
+                             transform -translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="h-20 flex items-center justify-between px-6 flex-shrink-0">
+            <a href="admindashboard.html" class="flex items-center gap-3"><img src="logo.png" alt="Logo" class="w-10 rounded-full"><span class="text-xl text-white font-bold">TMS Admin</span></a>
+            <button id="close-sidebar-btn" class="md:hidden text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        
+        <!-- Simplified Navigation with Dropdown (CORRECTED) -->
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <!-- Active state is now? on Dashboard -->
+            <a href="admindashboard.html" class="flex items-center gap-3 px-4 py-2.5 bg-gradient-to-r from-primary to-orange-500 text-white font-semibold rounded-lg shadow-lg">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+
+             <div> <!-- Dropdown Container -->
+                <!-- Inactive state is now on Manage Users -->
+                <a href="manageusers.html">
+    <button id="manage-users-btn"
+        aria-expanded="false"
+        class="w-full flex justify-between items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+
+        <span class="flex items-center gap-3">
+            <i data-lucide="users" class="w-5 h-5"></i> Manage Users
+        </span>
+        <i id="arrow-icon" data-lucide="chevron-down" class="w-5 h-5"></i>
+
+    </button>
+</a>
+
+                <!-- Panel is hidden by default -->
+                <div id="manage-users-panel" class="pl-6 pt-2 space-y-1 hidden">
+                    <a href="changeuser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Change user</a>
+                </div>
+            </div>
+
+        </nav>
+        <div class="px-4 py-6"><a href="index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-red-400 rounded-lg transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i> Log Out</a></div>
+    </aside>
+    <!-- =========== ADMIN SIDEBAR END =========== -->
+    <!-- =========== MAIN CONTENT START =========== -->
+    <div class="flex-1 flex flex-col max-h-screen">
+        <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 sm:px-8 bg-dark-bg/60 backdrop-blur-xl border-b border-dark-border z-10">
+            <div class="flex items-center gap-4">
+                <button id="open-sidebar-btn" class="md:hidden text-gray-300 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Activity Log</h1>
+            </div>
+            <button class="flex items-center gap-3"><span class="hidden sm:inline text-sm font-semibold">Welcome, Admin</span><img src="https://i.postimg.cc/XJ8K3vZ7/user.png" class="w-10 h-10 rounded-full border-2 border-primary" alt="Admin Avatar"></button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="mb-6"><h2 class="text-2xl sm:text-3xl font-extrabold text-white">Select Action Log to View</h2></div>
+
+            <!-- Filters -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                    <!-- ADDED ID HERE -->
+                    <input type="text" id="log-search-input" placeholder="Search logs..." class="w-full pl-10 pr-4 py-2 border border-dark-border bg-dark-card rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <select class="w-full px-4 py-2 border border-dark-border bg-dark-card rounded-lg outline-none focus:ring-2 focus:ring-primary"><option>Filter by User</option></select>
+                <select class="w-full px-4 py-2 border border-dark-border bg-dark-card rounded-lg outline-none focus:ring-2 focus:ring-primary"><option>Filter by Action</option></select>
+            </div>
+            
+            <!-- Activity Log Table -->
+            <div class="bg-dark-card/80 backdrop-blur-lg border border-dark-border rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-dark-card/50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">USER</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">ACTION</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">MODEL NAME</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">OBJECT ID</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">TIMESTAMP</th>
+                            </tr>
+                        </thead>
+                        <!-- ADDED ID HERE -->
+                        <tbody id="log-table-body" class="divide-y divide-dark-border/50">
+                            <tr class="hover:bg-dark-border/20 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap font-medium text-primary hover:underline cursor-pointer">Anam</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-md bg-sky-900 text-sky-300">Create</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-300">CourseEnrolment</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">STUC22S7...</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">Nov. 22, 2025, 3:13 p.m.</td>
+                            </tr>
+                            <tr class="hover:bg-dark-border/20 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap font-medium text-primary hover:underline cursor-pointer">admin</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-md bg-yellow-900 text-yellow-300">Update</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-300">Student</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">STU449CA</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">Nov. 19, 2025, 9:51 a.m.</td>
+                            </tr>
+                            <tr class="hover:bg-dark-border/20 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap font-medium text-primary hover:underline cursor-pointer">Tooba</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-md bg-sky-900 text-sky-300">Create</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-300">Exam</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">EXMEOC03F</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-gray-400">Nov. 21, 2025, noon</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // --- Sidebar Toggle Script ---
+    const sidebar = document.getElementById('sidebar');
+    const openSidebarBtn = document.getElementById('open-sidebar-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    
+    openSidebarBtn.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    });
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // --- NEW: Live Search Functionality ---
+    const searchInput = document.getElementById('log-search-input');
+    const tableBody = document.getElementById('log-table-body');
+    const tableRows = tableBody.getElementsByTagName('tr');
+
+    searchInput.addEventListener('keyup', () => {
+        const searchTerm = searchInput.value.toLowerCase();
+
+        for (let i = 0; i < tableRows.length; i++) {
+            const row = tableRows[i];
+            const rowText = row.textContent.toLowerCase();
+
+            if (rowText.includes(searchTerm)) {
+                row.style.display = ""; // Show row
+            } else {
+                row.style.display = "none"; // Hide row
+            }
+        }
+    });
+  </script>
+</body>
+</html>

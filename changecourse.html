@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMS Portal - Change Course</title>
+  <link rel="icon" href="f.icon.webp" type="image/x-icon">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], },
+          colors: {
+            primary: '#F16611', 'primary-dark': '#D95A0E', 'dark-bg': '#0D1117',
+            'dark-card': '#161B22', 'dark-border': '#30363D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Styles */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363D; border-radius: 3px; }
+    body::before { /* Aurora Background */
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle at 15% 15%, #F1661120 0%, transparent 25%),
+                          radial-gradient(circle at 85% 75%, #4f46e520 0%, transparent 25%);
+        filter: blur(60px); z-index: -1; animation: subtle-move 20s infinite alternate;
+    }
+    @keyframes subtle-move { from { transform: translate(0, 0); } to { transform: translate(20px, -30px); } }
+    #manage-users-btn[aria-expanded="true"] #arrow-icon { transform: rotate(180deg); }
+    #arrow-icon { transition: transform 0.2s ease-in-out; }
+    
+    /* Filter Sidebar Transition */
+    #filter-sidebar { transition: transform 0.3s ease-in-out; }
+    
+    /* Custom Select for Filters */
+    .filter-select {
+        background-color: #0D1117;
+        border-color: #30363D;
+        color: #d1d5db;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+    }
+  </style>
+</head>
+
+<body class="font-sans bg-dark-bg text-gray-300 overflow-x-hidden">
+  <div class="relative min-h-screen md:flex">
+    
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 md:hidden hidden"></div>
+    
+    <!-- =========== ADMIN SIDEBAR START =========== -->
+    <aside id="sidebar" class="w-64 flex-shrink-0 bg-dark-card/80 backdrop-blur-xl border-r border-dark-border flex-col
+                             fixed inset-y-0 left-0 z-40 md:relative md:translate-x-0
+                             transform -translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="h-20 flex items-center justify-between px-6 flex-shrink-0">
+            <a href="admindashboard.html" class="flex items-center gap-3"><img src="logo.png" alt="Logo" class="w-10 rounded-full"><span class="text-xl text-white font-bold">TMS Admin</span></a>
+            <button id="close-sidebar-btn" class="md:hidden text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a id="dashboard-link" href="admindashboard.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+             <div> 
+                <button id="manage-users-btn"
+                    aria-expanded="false"
+                    class="w-full flex justify-between items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-5 h-5"></i> Manage Users
+                    </span>
+                    <i id="arrow-icon" data-lucide="chevron-down" class="w-5 h-5"></i>
+                </button>
+                <div id="manage-users-panel" class="pl-6 pt-2 space-y-1 hidden">
+                    <a id="changeuser-link" href="changeuser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Change user</a>
+                    <a id="adduser-link" href="adduser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Add user</a>
+                </div>
+            </div>
+        </nav>
+        <div class="px-4 py-6"><a href="index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-red-400 rounded-lg transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i> Log Out</a></div>
+    </aside>
+    <!-- =========== ADMIN SIDEBAR END =========== -->
+    
+    <!-- =========== MAIN CONTENT START =========== -->
+    <div class="flex-1 flex flex-col max-h-screen">
+        <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 sm:px-8 bg-dark-bg/60 backdrop-blur-xl border-b border-dark-border z-10">
+            <div class="flex items-center gap-4">
+                <button id="open-sidebar-btn" class="md:hidden text-gray-300 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Select Course to Change</h1>
+            </div>
+             
+             <!-- DESKTOP ACTIONS (Hidden on mobile) -->
+             <div class="hidden md:flex items-center gap-3">
+                <button id="export-csv-desktop" class="flex items-center gap-2 px-3 py-2 bg-dark-border text-white text-xs font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                </button>
+                <a href="addcourse.html" class="flex items-center gap-2 px-3 py-2 bg-dark-border text-white text-xs font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Course
+                </a>
+            </div>
+        </header>
+        
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+            
+            <!-- MOBILE ACTIONS (Hidden on desktop, shown above searchbar) -->
+            <div class="md:hidden mb-4 grid grid-cols-2 gap-3">
+                <button id="export-csv-mobile" class="flex justify-center items-center gap-2 px-4 py-3 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                </button>
+                <a href="addcourse.html" class="flex justify-center items-center gap-2 px-4 py-3 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Course
+                </a>
+            </div>
+
+            <div class="bg-dark-card/80 backdrop-blur-lg border border-dark-border rounded-2xl">
+                <!-- Search and Actions Bar -->
+                <div class="p-4 border-b border-dark-border space-y-4">
+                     <div class="flex flex-wrap items-center gap-4">
+                        <div class="relative flex-grow max-w-sm">
+                             <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                             <input type="text" id="search-input" placeholder="Search courses..." class="w-full pl-12 pr-4 py-2.5 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+
+                        <!-- FILTER TOGGLE BUTTON -->
+                        <button id="filter-toggle-btn" class="flex items-center gap-2 px-5 py-2.5 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">
+                            <i data-lucide="filter" class="w-4 h-4"></i> Filters
+                        </button>
+
+                        <button id="search-btn" class="px-5 py-2.5 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70">Search</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <label for="action-select" class="text-sm">Action:</label>
+                        <select id="action-select" class="flex-grow max-w-xs px-4 py-2 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                            <option>---------</option>
+                            <option>Delete selected courses</option>
+                        </select>
+                        <button class="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark">Go</button>
+                        <span id="selection-count" class="text-sm text-gray-400">0 of 78 selected</span>
+                    </div>
+                </div>
+
+                <!-- Courses Table -->
+                <div class="overflow-x-auto">
+                     <table class="min-w-full text-sm" id="courses-table">
+                        <thead class="bg-dark-card/50">
+                            <tr>
+                                <th class="p-3 w-4"><input type="checkbox" id="select-all-checkbox" class="w-4 h-4 text-primary bg-dark-bg border-dark-border rounded focus:ring-primary"></th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Serial Number</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Course Name</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Duration (Hrs)</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Course Head</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="divide-y divide-dark-border/50">
+                             <!-- Added data attributes for filter logic -->
+                             <tr class="hover:bg-dark-border/20" data-hours="5" data-head="s. raza abbas jaffery">
+                                 <td class="p-3"><input type="checkbox" class="row-checkbox w-4 h-4 text-primary bg-dark-bg border-dark-border rounded"></td>
+                                 <td class="px-3 py-4 whitespace-nowrap"><a href="#" class="font-medium text-primary hover:underline">CRSFFA741</a></td>
+                                 <td class="px-3 py-4">MS Office Complete Course</td>
+                                 <td class="px-3 py-4">5</td>
+                                 <td class="px-3 py-4">S. Raza Abbas Jaffery</td>
+                             </tr>
+                             <tr class="hover:bg-dark-border/20" data-hours="36" data-head="s. raza abbas jaffery">
+                                 <td class="p-3"><input type="checkbox" class="row-checkbox w-4 h-4 text-primary bg-dark-bg border-dark-border rounded"></td>
+                                 <td class="px-3 py-4 whitespace-nowrap"><a href="#" class="font-medium text-primary hover:underline">CRSFEAC66</a></td>
+                                 <td class="px-3 py-4">Scaling & Analytics</td>
+                                 <td class="px-3 py-4">36</td>
+                                 <td class="px-3 py-4">S. Raza Abbas Jaffery</td>
+                             </tr>
+                             <!-- Additional sample row for filter testing -->
+                             <tr class="hover:bg-dark-border/20" data-hours="60" data-head="s.neha">
+                                 <td class="p-3"><input type="checkbox" class="row-checkbox w-4 h-4 text-primary bg-dark-bg border-dark-border rounded"></td>
+                                 <td class="px-3 py-4 whitespace-nowrap"><a href="#" class="font-medium text-primary hover:underline">CRSEEEE99</a></td>
+                                 <td class="px-3 py-4">AI for SMM</td>
+                                 <td class="px-3 py-4">60</td>
+                                 <td class="px-3 py-4">S.Neha</td>
+                             </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========== DYNAMIC FILTER SIDEBAR =========== -->
+    <div id="filter-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden backdrop-blur-sm transition-opacity"></div>
+    
+    <div id="filter-sidebar" class="fixed inset-y-0 right-0 w-80 bg-dark-card border-l border-dark-border shadow-2xl z-50 transform translate-x-full overflow-y-auto flex flex-col">
+        <!-- Header -->
+        <div class="p-5 border-b border-dark-border flex items-center justify-between sticky top-0 bg-dark-card z-10">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="filter" class="w-5 h-5 text-primary"></i> Filters
+            </h2>
+            <button id="close-filter-btn" class="text-gray-400 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Filter Content -->
+        <div class="p-5 space-y-6 flex-1">
+            
+            <!-- Filter Group: Duration -->
+            <div class="space-y-2">
+                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">By course duration hours</label>
+                <select id="filter-duration" class="w-full px-3 py-2 text-sm rounded-lg border focus:ring-1 focus:ring-primary focus:border-primary outline-none filter-select">
+                    <option value="">All</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="20">20</option>
+                    <option value="21">21</option>
+                    <option value="28">28</option>
+                    <option value="30">30</option>
+                    <option value="32">32</option>
+                    <option value="36">36</option>
+                    <option value="40">40</option>
+                    <option value="45">45</option>
+                    <option value="49">49</option>
+                    <option value="54">54</option>
+                    <option value="56">56</option>
+                    <option value="60">60</option>
+                    <option value="120">120</option>
+                    <option value="240">240</option>
+                </select>
+            </div>
+
+            <!-- Filter Group: Course Head -->
+            <div class="space-y-2">
+                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">By course head</label>
+                <select id="filter-head" class="w-full px-3 py-2 text-sm rounded-lg border focus:ring-1 focus:ring-primary focus:border-primary outline-none filter-select">
+                    <option value="">All</option>
+                    <option value="S.Neha">S.Neha</option>
+                    <option value="Raffay Raza">Raffay Raza</option>
+                    <option value="S. Anam Zahra Rizvi">S. Anam Zahra Rizvi</option>
+                    <option value="S.M. Arman Haider Naqvi">S.M. Arman Haider Naqvi</option>
+                    <option value="S. Ali Abbas Haider abdi">S. Ali Abbas Haider abdi</option>
+                    <option value="S. Kanzaa Jafferi">S. Kanzaa Jafferi</option>
+                    <option value="Maryam Raza">Maryam Raza</option>
+                    <option value="Aliza Hassan Tabatabai">Aliza Hassan Tabatabai</option>
+                    <option value="S. Nida Fatima Abidi">S. Nida Fatima Abidi</option>
+                    <option value="S. Ghazala Nasir Zaidi">S. Ghazala Nasir Zaidi</option>
+                    <option value="Javed Ali">Javed Ali</option>
+                    <option value="S.Mesam Abbas Hasni">S.Mesam Abbas Hasni</option>
+                    <option value="S.Ali Mujtuba">S.Ali Mujtuba</option>
+                    <option value="M.Hussain">M.Hussain</option>
+                    <option value="S. Maheen Zehra Zaidi">S. Maheen Zehra Zaidi</option>
+                    <option value="M Arib Ahmed">M Arib Ahmed</option>
+                    <option value="Syed Emad Uddin Haider">Syed Emad Uddin Haider</option>
+                    <option value="Syeda Zoya Ahmed">Syeda Zoya Ahmed</option>
+                    <option value="Yamna Fatima">Yamna Fatima</option>
+                    <option value="Sajjad Hussain">Sajjad Hussain</option>
+                    <option value="Jaan Ali">Jaan Ali</option>
+                    <option value="S Hassan Abbas">S Hassan Abbas</option>
+                    <option value="S. Raza Abbas Jaffery">S. Raza Abbas Jaffery</option>
+                    <option value="Ahmed Ali Alavi">Ahmed Ali Alavi</option>
+                    <option value="S.M.Hadi Raza">S.M.Hadi Raza</option>
+                    <option value="Masooma Abbas">Masooma Abbas</option>
+                    <option value="Syeda Gohar Fatima Naqvi">Syeda Gohar Fatima Naqvi</option>
+                    <option value="Asra Jawd">Asra Jawd</option>
+                    <option value="M.Zohair">M.Zohair</option>
+                    <option value="Hassan Raza">Hassan Raza</option>
+                    <option value="Zunaira Zehra">Zunaira Zehra</option>
+                    <option value="Ali Hamza Jaffery">Ali Hamza Jaffery</option>
+                    <option value="Hassan Raza Murtaza">Hassan Raza Murtaza</option>
+                    <option value="S. Mohib Ali Rizvi">S. Mohib Ali Rizvi</option>
+                    <option value="Ahmer Ali">Ahmer Ali</option>
+                    <option value="S.Sania Zehra Abidi">S.Sania Zehra Abidi</option>
+                    <option value="S.M.Ali Rizvi">S.M.Ali Rizvi</option>
+                    <option value="S. Ghulam Abbas Naqvi">S. Ghulam Abbas Naqvi</option>
+                    <option value="S.M.Jawwad">S.M.Jawwad</option>
+                    <option value="S.M.Moosa">S.M.Moosa</option>
+                    <option value="-">-</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="p-5 border-t border-dark-border sticky bottom-0 bg-dark-card z-10 space-y-3">
+            <button id="apply-filters-btn" class="w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg transition-colors">Apply Filters</button>
+            <button id="reset-filters-btn" class="w-full py-2.5 bg-dark-border hover:bg-dark-border/70 text-gray-300 font-semibold rounded-lg transition-colors">Reset All</button>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- Sidebar Toggles ---
+        const sidebar = document.getElementById('sidebar');
+        const openSidebarBtn = document.getElementById('open-sidebar-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const manageUsersBtn = document.getElementById('manage-users-btn');
+        const manageUsersPanel = document.getElementById('manage-users-panel');
+
+        if (openSidebarBtn) {
+            openSidebarBtn.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); sidebarOverlay.classList.remove('hidden'); });
+            const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); sidebarOverlay.classList.add('hidden'); };
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+        }
+        
+        if (manageUsersBtn) {
+            manageUsersBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                manageUsersPanel.classList.toggle('hidden');
+                manageUsersBtn.setAttribute('aria-expanded', !manageUsersPanel.classList.contains('hidden'));
+            });
+        }
+        
+        // Navigation Logic
+        const currentPage = window.location.pathname.split('/').pop();
+        const dashboardLink = document.getElementById('dashboard-link');
+        const activeClass = "bg-gradient-to-r from-primary to-orange-500 text-white font-semibold rounded-lg shadow-lg";
+        const inactiveClass = "text-gray-400 hover:text-white rounded-lg transition-colors";
+
+        if (currentPage.includes('dashboard') || currentPage.includes('course')) { 
+             if (dashboardLink) dashboardLink.className = dashboardLink.className.replace(inactiveClass, activeClass);
+        }
+
+        // --- EXPORT CSV FUNCTIONALITY ---
+        function exportTableToCSV(filename) {
+            const csv = [];
+            const rows = document.querySelectorAll("table tr");
+            
+            for (let i = 0; i < rows.length; i++) {
+                // Skip if row is hidden by filters
+                if (rows[i].style.display === 'none') continue;
+
+                const row = [], cols = rows[i].querySelectorAll("td, th");
+                
+                // Start from index 1 to skip checkbox column
+                for (let j = 1; j < cols.length; j++) {
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").replace(/(\s\s)/gm, " ");
+                    data = data.replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(","));
+            }
+
+            downloadCSV(csv.join("\n"), filename);
+        }
+
+        function downloadCSV(csv, filename) {
+            const csvFile = new Blob([csv], {type: "text/csv"});
+            const downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+        }
+
+        const exportBtnDesktop = document.getElementById('export-csv-desktop');
+        const exportBtnMobile = document.getElementById('export-csv-mobile');
+        
+        if(exportBtnDesktop) exportBtnDesktop.addEventListener('click', () => exportTableToCSV('courses_export.csv'));
+        if(exportBtnMobile) exportBtnMobile.addEventListener('click', () => exportTableToCSV('courses_export.csv'));
+
+
+        // --- SEARCH & FILTERS LOGIC ---
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const tableBody = document.getElementById('table-body');
+        const allTableRows = Array.from(tableBody.getElementsByTagName('tr'));
+        
+        // Simple Text Search
+        function performSearch() {
+            const query = searchInput.value.toLowerCase();
+            allTableRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? "" : "none";
+            });
+        }
+        if (searchInput) searchInput.addEventListener('keyup', performSearch);
+        if (searchBtn) searchBtn.addEventListener('click', performSearch);
+
+        // Select Logic
+        const updateSelectionCount = () => {
+            const count = document.querySelectorAll('.row-checkbox:checked').length;
+            document.getElementById('selection-count').textContent = `${count} of ${allTableRows.length} selected`;
+        };
+        document.getElementById('select-all-checkbox').addEventListener('change', (e) => {
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = e.target.checked);
+            updateSelectionCount();
+        });
+        document.querySelectorAll('.row-checkbox').forEach(cb => cb.addEventListener('change', updateSelectionCount));
+        updateSelectionCount();
+
+        // Sidebar Filters
+        const filterToggleBtn = document.getElementById('filter-toggle-btn');
+        const filterSidebar = document.getElementById('filter-sidebar');
+        const closeFilterBtn = document.getElementById('close-filter-btn');
+        const filterBackdrop = document.getElementById('filter-backdrop');
+        
+        const toggleFilter = (show) => {
+            filterSidebar.classList.toggle('translate-x-full', !show);
+            filterBackdrop.classList.toggle('hidden', !show);
+        };
+
+        if(filterToggleBtn) filterToggleBtn.addEventListener('click', () => toggleFilter(true));
+        if(closeFilterBtn) closeFilterBtn.addEventListener('click', () => toggleFilter(false));
+        if(filterBackdrop) filterBackdrop.addEventListener('click', () => toggleFilter(false));
+
+        // Filter Apply Logic
+        const applyFiltersBtn = document.getElementById('apply-filters-btn');
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        const filterDuration = document.getElementById('filter-duration');
+        const filterHead = document.getElementById('filter-head');
+
+        if(applyFiltersBtn) {
+            applyFiltersBtn.addEventListener('click', () => {
+                const sDuration = filterDuration.value;
+                const sHead = filterHead.value.toLowerCase();
+
+                allTableRows.forEach(row => {
+                    const rowHours = row.dataset.hours || row.children[3].textContent; 
+                    const rowHead = (row.dataset.head || row.children[4].textContent).toLowerCase();
+                    
+                    let show = true;
+                    if (sDuration && rowHours !== sDuration) show = false;
+                    if (sHead && (sHead === '-' ? rowHead !== '-' : !rowHead.includes(sHead))) show = false;
+
+                    row.style.display = show ? "" : "none";
+                });
+                toggleFilter(false);
+            });
+        }
+
+        if(resetFiltersBtn) {
+            resetFiltersBtn.addEventListener('click', () => {
+                filterDuration.value = "";
+                filterHead.value = "";
+                allTableRows.forEach(row => row.style.display = "");
+                if(searchInput) searchInput.value = "";
+                toggleFilter(false);
+            });
+        }
+    });
+  </script>
+</body>
+</html>

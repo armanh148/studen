@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMS Portal - Add Course</title>
+  <link rel="icon" href="f.icon.webp" type="image/x-icon">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], },
+          colors: {
+            primary: '#F16611', 'primary-dark': '#D95A0E', 'dark-bg': '#0D1117',
+            'dark-card': '#161B22', 'dark-border': '#30363D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Styles */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363D; border-radius: 3px; }
+
+    body::before { /* Aurora Background */
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle at 15% 15%, #F1661120 0%, transparent 25%),
+                          radial-gradient(circle at 85% 75%, #4f46e520 0%, transparent 25%);
+        filter: blur(60px); z-index: -1; animation: subtle-move 20s infinite alternate;
+    }
+    @keyframes subtle-move { from { transform: translate(0, 0); } to { transform: translate(20px, -30px); } }
+    #manage-users-btn[aria-expanded="true"] #arrow-icon { transform: rotate(180deg); }
+    #arrow-icon { transition: transform 0.2s ease-in-out; }
+  </style>
+</head>
+
+<body class="font-sans bg-dark-bg text-gray-300 overflow-x-hidden">
+  <div class="relative min-h-screen md:flex">
+    
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 md:hidden hidden"></div>
+    
+    <!-- =========== ADMIN SIDEBAR START =========== -->
+    <aside id="sidebar" class="w-64 flex-shrink-0 bg-dark-card/80 backdrop-blur-xl border-r border-dark-border flex-col
+                             fixed inset-y-0 left-0 z-40 md:relative md:translate-x-0
+                             transform -translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="h-20 flex items-center justify-between px-6 flex-shrink-0">
+            <a href="admindashboard.html" class="flex items-center gap-3"><img src="logo.png" alt="Logo" class="w-10 rounded-full"><span class="text-xl text-white font-bold">TMS Admin</span></a>
+            <button id="close-sidebar-btn" class="md:hidden text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a id="dashboard-link" href="admindashboard.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+             <div> 
+                <button id="manage-users-btn"
+                    aria-expanded="false"
+                    class="w-full flex justify-between items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white rounded-lg transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-5 h-5"></i> Manage Users
+                    </span>
+                    <i id="arrow-icon" data-lucide="chevron-down" class="w-5 h-5"></i>
+                </button>
+                <div id="manage-users-panel" class="pl-6 pt-2 space-y-1 hidden">
+                    <a id="changeuser-link" href="changeuser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Change user</a>
+                    <a id="adduser-link" href="adduser.html" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg transition-colors">Add user</a>
+                </div>
+            </div>
+        </nav>
+        <div class="px-4 py-6"><a href="index.html" class="flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-red-400 rounded-lg transition-colors"><i data-lucide="log-out" class="w-5 h-5"></i> Log Out</a></div>
+    </aside>
+    <!-- =========== ADMIN SIDEBAR END =========== -->
+
+    <!-- =========== MAIN CONTENT START =========== -->
+    <div class="flex-1 flex flex-col max-h-screen">
+        <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 sm:px-8 bg-dark-bg/60 backdrop-blur-xl border-b border-dark-border z-10">
+            <div class="flex items-center gap-4">
+                <button id="open-sidebar-btn" class="md:hidden text-gray-300 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <h1 class="text-xl sm:text-2xl font-bold text-white">Add Course</h1>
+            </div>
+            <button class="flex items-center gap-3"><span class="hidden sm:inline text-sm font-semibold">Welcome, Admin</span><img src="https://i.postimg.cc/XJ8K3vZ7/user.png" class="w-10 h-10 rounded-full border-2 border-primary" alt="Admin Avatar"></button>
+        </header>
+        
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+             <div class="bg-dark-card/80 backdrop-blur-lg border border-dark-border rounded-2xl shadow-lg">
+                <!-- Course Information Section -->
+                <fieldset class="p-6">
+                    <div class="border-b border-dark-border pb-4 mb-6">
+                        <legend class="text-lg font-semibold text-white">Course Information</legend>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                            <label class="font-semibold text-gray-400 md:text-right">Serial number:</label>
+                            <div class="md:col-span-3">-</div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                            <label for="course-name" class="font-semibold text-gray-400 md:text-right">Course name:</label>
+                            <div class="md:col-span-3">
+                                <input type="text" id="course-name" class="w-full max-w-sm py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                            <label for="course-duration" class="font-semibold text-gray-400 md:text-right">Course duration hours:</label>
+                            <div class="md:col-span-3">
+                                <input type="number" id="course-duration" class="w-full max-w-xs py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                        </div>
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                            <label for="course-link" class="font-semibold text-gray-400 md:text-right">Course link:</label>
+                            <div class="md:col-span-3">
+                                <input type="url" id="course-link" class="w-full max-w-sm py-2 px-3 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                 <!-- Course Head Section -->
+                 <fieldset class="p-6">
+                    <div class="border-b border-dark-border pb-4 mb-6">
+                         <legend class="text-lg font-semibold text-white">Course Head</legend>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                        <label for="course-head" class="font-semibold text-gray-400 md:text-right">Course head:</label>
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <select id="course-head" class="w-full max-w-sm px-3 py-2 border border-dark-border bg-dark-bg rounded-lg outline-none focus:ring-2 focus:ring-primary">
+                                <option>---------</option>
+                                <option>John Doe</option>
+                            </select>
+                            <a href="#" title="Add Course Head" class="text-gray-400 hover:text-primary"><i data-lucide="plus-circle" class="w-5 h-5"></i></a>
+                        </div>
+                    </div>
+                 </fieldset>
+                
+                <!-- Action Buttons -->
+                 <div class="p-4 bg-dark-card/50 rounded-b-2xl flex flex-wrap gap-4 items-center border-t border-dark-border">
+                    <button class="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark transition-colors">SAVE</button>
+                    <button class="px-5 py-2 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">Save and add another</button>
+                    <button class="px-5 py-2 bg-dark-border text-white text-sm font-semibold rounded-lg hover:bg-dark-border/70 transition-colors">Save and continue editing</button>
+                </div>
+             </div>
+        </main>
+    </div>
+</div>
+
+  <script>
+    lucide.createIcons();
+
+    // --- FULL SIDEBAR SCRIPT ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.getElementById('sidebar');
+        const openSidebarBtn = document.getElementById('open-sidebar-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const dashboardLink = document.getElementById('dashboard-link');
+        const manageUsersBtn = document.getElementById('manage-users-btn');
+        const manageUsersPanel = document.getElementById('manage-users-panel');
+        const changeUserLink = document.getElementById('changeuser-link');
+        const addUserLink = document.getElementById('adduser-link');
+        
+        const activeClass = "bg-gradient-to-r from-primary to-orange-500 text-white font-semibold rounded-lg shadow-lg";
+        const inactiveClass = "text-gray-400 hover:text-white rounded-lg transition-colors";
+        const activeSubClass = "text-primary font-semibold";
+        const inactiveSubClass = "text-gray-400 hover:text-white";
+        const currentPage = window.location.pathname.split('/').pop();
+
+        if (openSidebarBtn) {
+            const openSidebar = () => { sidebar.classList.remove('-translate-x-full'); sidebarOverlay.classList.remove('hidden'); };
+            const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); sidebarOverlay.classList.add('hidden'); };
+            openSidebarBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+        }
+
+        if (manageUsersBtn) {
+            manageUsersBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                manageUsersPanel.classList.toggle('hidden');
+                manageUsersBtn.setAttribute('aria-expanded', !manageUsersPanel.classList.contains('hidden'));
+            });
+        }
+        
+        // This is a Core action, so highlight Dashboard
+        if (currentPage === 'admindashboard.html' || currentPage === 'addcourse.html') {
+             if (dashboardLink) dashboardLink.className = dashboardLink.className.replace(inactiveClass, activeClass);
+        } else if (currentPage === 'changeuser.html' || currentPage === 'adduser.html') {
+            if (manageUsersBtn) {
+                manageUsersBtn.className = manageUsersBtn.className.replace(inactiveClass, activeClass);
+                manageUsersBtn.setAttribute('aria-expanded', 'true');
+                manageUsersPanel.classList.remove('hidden');
+                if (currentPage === 'changeuser.html' && changeUserLink) {
+                    changeUserLink.className = changeUserLink.className.replace(inactiveSubClass, activeSubClass);
+                } else if (currentPage === 'adduser.html' && addUserLink) {
+                    addUserLink.className = addUserLink.className.replace(inactiveSubClass, activeSubClass);
+                }
+            }
+        }
+    });
+  </script>
+</body>
+</html>
